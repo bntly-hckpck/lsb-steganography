@@ -18,6 +18,10 @@ Hide secret messages within images by using LSB manipulation.
 
 This is a personal project in which I'm implementing the Least Significant Bit steganography for learning purposes. It is not intended for production or security-critical applications.
 
+### GUI
+
+See [`gui.py`](gui.py) for the current implementation.
+
 ### Encoder
 
 See [`encoder.py`](encoder.py) for the current implementation.
