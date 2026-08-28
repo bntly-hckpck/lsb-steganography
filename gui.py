@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import ttk
 from tkinter import filedialog, messagebox
 from encoder import encode_message
 from decoder import decode_message
@@ -17,10 +18,18 @@ x_center = int(screen_width/2 - window_width / 2)
 y_center = int(screen_height/2 - window_height / 2)
 root.geometry(f'{window_width}x{window_height}+{x_center}+{y_center}') # centering main window
 
+# tabs
+tabs = ttk.Notebook(root)
+encoding_tab = ttk.Frame(tabs)
+decoding_tab = ttk.Frame(tabs)
+tabs.add(encoding_tab, text ='encoder')
+tabs.add(decoding_tab, text ='decoder')
+tabs.pack(expand = 1, fill ="both")
+
 # file paths and secret message
 input_path = tk.StringVar(value="no input path selected yet")
 output_path = tk.StringVar(value="no output path selected yet")
-secret_message = tk.Text(root, height=6)
+secret_message = tk.Text(encoding_tab, height=6)
 
 # image choosing
 def image_input():
@@ -45,24 +54,25 @@ def image_encoding():
         encode_message(inp, msg, out)
         messagebox.showinfo("success", "encoding completed")
 
+# ENCODER
 # input elements
-tk.Label(root, text="selected file:").pack(pady=(30,9))
-tk.Label(root, textvariable=input_path).pack(pady=(0,9))
-tk.Button(root, text="select input", command=image_input).pack()
+tk.Label(encoding_tab, text="selected file:").pack(pady=(30,9))
+tk.Label(encoding_tab, textvariable=input_path).pack(pady=(0,9))
+tk.Button(encoding_tab, text="select input", command=image_input).pack()
 
 # secret message elements
-tk.Label(root, text="write your secret message:").pack(pady=(18,9))
+tk.Label(encoding_tab, text="write your secret message:").pack(pady=(18,9))
 secret_message.pack()
 
 # output elements
-tk.Label(root, text="selected output:").pack(pady=(18,9))
-tk.Label(root, textvariable=output_path).pack(pady=(0,9))
-tk.Button(root, text="select output", command=image_output).pack()
+tk.Label(encoding_tab, text="selected output:").pack(pady=(18,9))
+tk.Label(encoding_tab, textvariable=output_path).pack(pady=(0,9))
+tk.Button(encoding_tab, text="select output", command=image_output).pack()
 
 # encoding elements
-tk.Button(root, text="hide secret message", command=image_encoding).pack(pady=(51, 9))
+tk.Button(encoding_tab, text="hide secret message", command=image_encoding).pack(pady=(30, 9))
 
-# decoding elements
+# DECODER
 
 # running app
 root.mainloop()
