@@ -30,10 +30,11 @@ tabs.pack(expand = 1, fill ="both")
 input_path = tk.StringVar(value="no input path selected yet")
 output_path = tk.StringVar(value="no output path selected yet")
 secret_message = tk.Text(encoding_tab, height=6)
+decoded_message = tk.Text(decoding_tab, height=6)
 
 # image choosing
-def image_input():
-    filepath = filedialog.askopenfilename(title="choose image to encode", filetypes=[("PNG files", "*.png")])
+def image_input(window_title=""):
+    filepath = filedialog.askopenfilename(title=window_title, filetypes=[("PNG files", "*.png")])
     input_path.set(filepath)
 
 # image saving
@@ -50,15 +51,38 @@ def image_encoding():
     if not inp or not msg or not out: # if missing info, error
         messagebox.showerror("error", "you must insert an input, a secret message, and an output")
         return
-    else: # else, encoder does its job
+    else: # else, encode message
         encode_message(inp, msg, out)
-        messagebox.showinfo("success", "encoding completed")
+        messagebox.showinfo("success", "encoding completed") # success popup
+        secret_message.delete("1.0", tk.END) # clean textbox
+
+# image decoding
+def image_decoding():
+    inp = input_path.get() # input file
+    if not inp: # if missing input file, error
+        messagebox.showerror("error", "input image not found")
+        return
+    try: # try executing code
+        secret_message = decode_message(inp) # decode hidden message from image
+        secret_message = secret_message.rstrip('\x00') # cut terminator from result
+        if secret_message == "": # if resulting string empty, error
+            messagebox.showinfo("error", "no hidden message detected in this image")
+        else: # else, clean textbox and insert secret message
+            decoded_message.delete("1.0", tk.END)
+            decoded_message.insert(tk.END, secret_message)
+            messagebox.showinfo("success", "decoding completed")
+    except FileNotFoundError: # error if file not found
+        messagebox.showerror("error", "input image not found")
+        decoded_message.delete("1.0", tk.END) 
+    except Exception: # other unexpected errors
+        messagebox.showerror("error", f"decoding failed: {str(Exception)}")
+        decoded_message.delete("1.0", tk.END)
 
 # ENCODER
 # input elements
 tk.Label(encoding_tab, text="selected file:").pack(pady=(30,9))
 tk.Label(encoding_tab, textvariable=input_path).pack(pady=(0,9))
-tk.Button(encoding_tab, text="select input", command=image_input).pack()
+tk.Button(encoding_tab, text="select input", command=lambda: image_input("choose image to encode")).pack()
 
 # secret message elements
 tk.Label(encoding_tab, text="write your secret message:").pack(pady=(18,9))
@@ -73,6 +97,17 @@ tk.Button(encoding_tab, text="select output", command=image_output).pack()
 tk.Button(encoding_tab, text="hide secret message", command=image_encoding).pack(pady=(30, 9))
 
 # DECODER
+# input elements
+tk.Label(decoding_tab, text="selected file:").pack(pady=(30,9))
+tk.Label(decoding_tab, textvariable=input_path).pack(pady=(0,9))
+tk.Button(decoding_tab, text="select input", command=lambda: image_input("choose image to decode")).pack()
+
+# output elements
+tk.Label(decoding_tab, text="decoded message will appear here:").pack(pady=(30, 9))
+decoded_message.pack()
+
+# decoding elements
+tk.Button(decoding_tab, text="decode secret message", command=image_decoding).pack(pady=(30, 9))
 
 # running app
 root.mainloop()
