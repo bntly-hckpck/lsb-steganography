@@ -4,13 +4,13 @@ Hide secret messages within images by using LSB manipulation.
 ![Python](https://img.shields.io/badge/Python-3.x-blue.svg)
 
 - [X] Convert text to binary (characters -> ASCII -> 8-bit binary strings)
-- [x] LSB modification without visual impact (3 bits per pixel, rgb)
-- [x] Transparency data preserved during encoding
-- [x] Append delimiter for decoding
-- [x] Encoder
+- [X] LSB modification without visual impact (3 bits per pixel, rgb)
+- [X] Transparency data preserved during encoding
+- [X] Append delimiter for decoding
+- [X] Encoder
 - [X] Decoder
 - [X] GUI for the encoder
-- [ ] GUI for the decoder
+- [X] GUI for the decoder
 - [X] Error handling
 - [ ] *TBD*
 
