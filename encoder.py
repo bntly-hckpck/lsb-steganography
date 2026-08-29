@@ -1,5 +1,11 @@
 from PIL import Image
 
+# calculate image capacity
+def capacity_calc(input_path):
+    image = Image.open(input_path).convert('RGBA') # open input image and convert to rgba
+    pixels = list(image.getdata()) # extract pixels from image as list
+    return (len(pixels) * 3 - 16) // 8 # count pixels; 1 pixel = 3 usable channels; reserve space for terminator; convert bits to char; return result
+
 # convert text to binary
 def bit_conversion(text):
     binary_list = [] # empty list for binaries
@@ -13,13 +19,17 @@ def bit_conversion(text):
     final_string = ''.join(binary_list) # merge all the strings into one final string
     return final_string # return the final string
 
+# encoding secret message into image
 def encode_message(input_path, secret_message, output_path):
 
     image = Image.open(input_path) # open the input image
     rgba_image = image.convert('RGBA') # convert to rgba format
     pixels = list(rgba_image.getdata()) # get all of the pixels data
+    
+    max_chars = capacity_calc(input_path) # set chars max capacity
+    if len(secret_message) > max_chars: # if message > capacity, error
+        raise ValueError(f"secret message too long! max: {max_chars} chars.")
 
-    bit_capacity = len(pixels) * 3 # total hiding capacity (1 pixel = 3 bits), if message doesn't fit data gets corrupted
     encoded_message = bit_conversion(secret_message) + ('0' * 16) # creates encoded message, converts and adds 16 0 bits delimiter 
 
     bit_idx = 0 # initializing bit index
@@ -43,7 +53,7 @@ def encode_message(input_path, secret_message, output_path):
             b = (b & 0xFE) | int(hidden_bit)
             bit_idx += 1
         
-        pixels[i] = (r, g, b,a) # assigns modified bits to [i] pos in pixels list, inserting hidden message
+        pixels[i] = (r, g, b, a) # assigns modified bits to [i] pos in pixels list, inserting hidden message
 
     encoded_image = Image.new('RGBA', rgba_image.size) # creating a new rgba image for the output
     encoded_image.putdata(pixels) # inserting every pixel into the new image
@@ -52,8 +62,8 @@ def encode_message(input_path, secret_message, output_path):
 # executing the program
 if __name__ == '__main__':
 
-    input_path = 'bentley.png' # here goes your image's input path
-    secret_message = "this is my secret message" # here goes your secret message
+    input_path = 'encoding_input.png' # here goes your image's input path
+    secret_message = "secret message!" # here goes your secret message
     output_path = 'encoding_output.png' # here goes your desired image's output path
 
     encode_message(input_path, secret_message, output_path) # encoding
