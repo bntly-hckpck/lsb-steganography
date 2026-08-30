@@ -13,7 +13,7 @@ Hide secret messages within images by using LSB manipulation.
 - [X] GUI for the decoder
 - [X] Error handling (missing inputs, file errors)
 - [X] Capacity control in encoder
-- [ ] Implement capacity control to gui
+- [X] Implement capacity control to gui
 - [ ] *TBD*
 
 ## About
