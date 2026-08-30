@@ -1,14 +1,14 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import filedialog, messagebox
-from encoder import encode_message
+from encoder import encode_message, capacity_calc
 from decoder import decode_message
 
 # main window
 root = tk.Tk()
 root.title("lsb-steganography")
 window_width = 900
-window_height = 540
+window_height = 600
 root.resizable(False, False)
 
 # screen dimensions & center points
@@ -29,6 +29,7 @@ tabs.pack(expand = 1, fill ="both")
 # file paths and secret message
 input_path = tk.StringVar(value="no input path selected yet")
 output_path = tk.StringVar(value="no output path selected yet")
+capacity = tk.StringVar(value="no image selected yet")
 secret_message = tk.Text(encoding_tab, height=6)
 decoded_message = tk.Text(decoding_tab, height=6)
 
@@ -36,6 +37,13 @@ decoded_message = tk.Text(decoding_tab, height=6)
 def image_input(window_title=""):
     filepath = filedialog.askopenfilename(title=window_title, filetypes=[("PNG files", "*.png")])
     input_path.set(filepath)
+
+    if filepath:
+        try:
+            max_chars = capacity_calc(filepath) # calculating max image char capacity
+            capacity.set(f"{max_chars} chars")
+        except Exception: # error catching
+            capacity.set("error: could not read capacity") # display this in label
 
 # image saving
 def image_output():
@@ -50,11 +58,20 @@ def image_encoding():
 
     if not inp or not msg or not out: # if missing info, error
         messagebox.showerror("error", "you must insert an input, a secret message, and an output")
+        return # exit function
+
+    try: # try executing code
+        max_chars = capacity_calc(inp) # calculate max char capacity of image
+        if len(msg) > max_chars: # if secret message length > image capacity
+            messagebox.showerror("error", f"message too long, maximum: {max_chars} chars; yours is: {len(msg)} chars") # error, specifying capacity and current chars
+            return
+    except Exception as e: # error catching
+        messagebox.showerror("error", f"couldn't calculate capacity, try again: {str(e)}") # if error, show it
         return
-    else: # else, encode message
-        encode_message(inp, msg, out)
-        messagebox.showinfo("success", "encoding completed") # success popup
-        secret_message.delete("1.0", tk.END) # clean textbox
+    
+    encode_message(inp, msg, out) # encode if all goes well
+    messagebox.showinfo("success", "encoding completed") # success popup
+    secret_message.delete("1.0", tk.END) # clean textbox
 
 # image decoding
 def image_decoding():
@@ -62,11 +79,12 @@ def image_decoding():
     if not inp: # if missing input file, error
         messagebox.showerror("error", "input image not found")
         return
-    try: # try executing code
+
+    try:
         secret_message = decode_message(inp) # decode hidden message from image
         secret_message = secret_message.rstrip('\x00') # cut terminator from result
         if secret_message == "": # if resulting string empty, error
-            messagebox.showinfo("error", "no hidden message detected in this image")
+            messagebox.showerror("error", "no hidden message detected in this image")
         else: # else, clean textbox and insert secret message
             decoded_message.delete("1.0", tk.END)
             decoded_message.insert(tk.END, secret_message)
@@ -74,22 +92,24 @@ def image_decoding():
     except FileNotFoundError: # error if file not found
         messagebox.showerror("error", "input image not found")
         decoded_message.delete("1.0", tk.END) 
-    except Exception: # other unexpected errors
-        messagebox.showerror("error", f"decoding failed: {str(Exception)}")
+    except Exception as e: # other unexpected errors
+        messagebox.showerror("error", f"decoding failed: {str(e)}")
         decoded_message.delete("1.0", tk.END)
 
 # ENCODER
 # input elements
-tk.Label(encoding_tab, text="selected file:").pack(pady=(30,9))
+tk.Label(encoding_tab, text="selected file:").pack(pady=(30,0))
 tk.Label(encoding_tab, textvariable=input_path).pack(pady=(0,9))
 tk.Button(encoding_tab, text="select input", command=lambda: image_input("choose image to encode")).pack()
+tk.Label(encoding_tab, text="max capacity:").pack(pady=(18, 0))
+tk.Label(encoding_tab, textvariable=capacity).pack(pady=(0,9))
 
 # secret message elements
 tk.Label(encoding_tab, text="write your secret message:").pack(pady=(18,9))
 secret_message.pack()
 
 # output elements
-tk.Label(encoding_tab, text="selected output:").pack(pady=(18,9))
+tk.Label(encoding_tab, text="selected output:").pack(pady=(18,0))
 tk.Label(encoding_tab, textvariable=output_path).pack(pady=(0,9))
 tk.Button(encoding_tab, text="select output", command=image_output).pack()
 
@@ -98,7 +118,7 @@ tk.Button(encoding_tab, text="hide secret message", command=image_encoding).pack
 
 # DECODER
 # input elements
-tk.Label(decoding_tab, text="selected file:").pack(pady=(30,9))
+tk.Label(decoding_tab, text="selected file:").pack(pady=(30,0))
 tk.Label(decoding_tab, textvariable=input_path).pack(pady=(0,9))
 tk.Button(decoding_tab, text="select input", command=lambda: image_input("choose image to decode")).pack()
 
